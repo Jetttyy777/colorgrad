@@ -63,7 +63,8 @@ func (gb *GradientBuilder) Css(s string) *GradientBuilder {
 }
 
 func (gb *GradientBuilder) Domain(positions ...float64) *GradientBuilder {
-	gb.positions = positions
+	// Copy, Build writes into gb.positions
+	gb.positions = append(gb.positions[:0], positions...)
 	gb.clean = false
 	return gb
 }
@@ -94,7 +95,7 @@ func (gb *GradientBuilder) prepareBuild() error {
 		return nil
 	}
 
-	if gb.invalidHtmlColors != nil {
+	if len(gb.invalidHtmlColors) > 0 {
 		return fmt.Errorf("invalid HTML colors: %q", gb.invalidHtmlColors)
 	}
 

@@ -248,3 +248,33 @@ func Test_CssGradient(t *testing.T) {
 		test(t, err.Error(), "invalid CSS gradient")
 	}
 }
+
+func Test_DomainKeepsInput(t *testing.T) {
+	dom := []float64{0, 100}
+	_, err := NewGradient().
+		HtmlColors("deeppink", "gold", "seagreen").
+		Domain(dom...).
+		Build()
+	test(t, err, nil)
+	testSlice(t, dom, []float64{0, 100})
+
+	// Same slice, second gradient
+	grad, err := NewGradient().
+		HtmlColors("red", "lime", "blue").
+		Domain(dom...).
+		Build()
+	test(t, err, nil)
+	test(t, domain(grad.Domain()), [2]float64{0, 100})
+	test(t, grad.At(50).HexString(), "#00ff00")
+}
+
+func Test_ResetInvalidColor(t *testing.T) {
+	gb := NewGradient().HtmlColors("red", "notacolor")
+	_, err := gb.Build()
+	testTrue(t, err != nil)
+
+	grad, err := gb.Reset().HtmlColors("red", "blue").Build()
+	test(t, err, nil)
+	test(t, grad.At(0).HexString(), "#ff0000")
+	test(t, grad.At(1).HexString(), "#0000ff")
+}
